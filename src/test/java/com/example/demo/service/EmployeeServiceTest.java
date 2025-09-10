@@ -136,4 +136,14 @@ class EmployeeServiceTest {
 
         assertThrows(InvalidAgeException.class, () -> employeeService.createEmployee(employee));
     }
+
+    @Test
+    void should_throw_exception_when_update_employee_not_found() {
+        Employee update = new Employee(1, "Tom", 25, "MALE", 50000.0);
+        when(employeeRepository.getEmployeeById(1)).thenReturn(null);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> employeeService.updateEmployee(1, update));
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Employee not found with id: 1", exception.getReason());
+    }
 }
