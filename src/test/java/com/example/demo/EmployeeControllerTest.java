@@ -19,6 +19,18 @@ public class EmployeeControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    private void createJohnSmith() throws Exception {
+        Gson gson = new Gson();
+        String john = gson.toJson(new Employee(null, "John Smith", 28, "MALE", 60000.0));
+        mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(john));
+    }
+
+    private void createJaneDoe() throws Exception {
+        Gson gson = new Gson();
+        String jane = gson.toJson(new Employee(null, "Jane Doe", 22, "FEMALE", 60000.0));
+        mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(jane));
+    }
+
     @Test
     void should_return_404_when_employee_not_found() throws Exception {
         mockMvc.perform(get("/employees/999")
@@ -28,12 +40,8 @@ public class EmployeeControllerTest {
 
     @Test
     void should_return_all_employee() throws Exception {
-        Gson gson = new Gson();
-        String john = gson.toJson(new Employee(null, "John Smith", 28, "MALE", 60000.0));
-        String jane = gson.toJson(new Employee(null, "Jane Doe", 22, "FEMALE", 60000.0));
-
-        mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(john));
-        mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(jane));
+        createJohnSmith();
+        createJaneDoe();
 
         mockMvc.perform(get("/employees")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -43,7 +51,7 @@ public class EmployeeControllerTest {
 
 //    @Test
 //    void should_return_employee_when_employee_found() throws Exception {
-//        Employee expect = employeeController.createEmployee(johnSmith());
+//        createJohnSmith();
 //
 //        mockMvc.perform(get("/employees/1")
 //                        .contentType(MediaType.APPLICATION_JSON))
@@ -54,7 +62,7 @@ public class EmployeeControllerTest {
 //                .andExpect(jsonPath("$.gender").value(expect.getGender()))
 //                .andExpect(jsonPath("$.salary").value(expect.getSalary()));
 //    }
-//
+
 //    @Test
 //    void should_return_male_employee_when_employee_found() throws Exception {
 //        Employee expect = employeeController.createEmployee(johnSmith());
