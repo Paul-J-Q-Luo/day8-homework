@@ -10,8 +10,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
@@ -91,5 +93,17 @@ class EmployeeServiceTest {
                 && e.getGender().equals(update.getGender())
                 && e.getSalary().equals(update.getSalary())
                 && e.isActive()));
+    }
+
+    @Test
+    void should_return_employee_list_when_get_employees_with_params() {
+        List<Employee> mockEmployees = Collections.singletonList(new Employee(1, "Alice", 25, "FEMALE", 30000.0));
+        when(employeeRepository.getEmployees("FEMALE", 0, 10)).thenReturn(mockEmployees);
+
+        List<Employee> result = employeeService.getEmployees("FEMALE", 0, 10);
+
+        assertEquals(1, result.size());
+        assertEquals("Alice", result.get(0).getName());
+        verify(employeeRepository).getEmployees("FEMALE", 0, 10);
     }
 }
