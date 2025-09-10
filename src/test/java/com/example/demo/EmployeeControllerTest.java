@@ -20,15 +20,21 @@ public class EmployeeControllerTest {
     private MockMvc mockMvc;
 
     private void createJohnSmith() throws Exception {
-        Gson gson = new Gson();
-        String john = gson.toJson(new Employee(null, "John Smith", 28, "MALE", 60000.0));
+        String john = genEmployeeJsonString(null, "John Smith", 28, "MALE", 60000.0);
         mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(john));
     }
 
     private void createJaneDoe() throws Exception {
         Gson gson = new Gson();
-        String jane = gson.toJson(new Employee(null, "Jane Doe", 22, "FEMALE", 60000.0));
+        String jane = genEmployeeJsonString(null, "Jane Doe", 22, "FEMALE", 60000.0);
         mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(jane));
+    }
+
+    private String genEmployeeJsonString(Integer id, String name, int age, String gender, double salary) {
+        Gson gson = new Gson();
+        Employee employee = new Employee(id, name, age, gender, salary);
+        String john = gson.toJson(employee);
+        return john;
     }
 
     @BeforeEach
@@ -83,27 +89,20 @@ public class EmployeeControllerTest {
                 .andExpect(jsonPath("$[0].salary").value(60000.0));
     }
 
-    //    @Test
-//    void should_create_employee() throws Exception {
-//        String requestBody = """
-//                        {
-//                            "name": "John Smith",
-//                            "age": 28,
-//                            "gender": "MALE",
-//                            "salary": 60000
-//                        }
-//                """;
-//
-//        mockMvc.perform(post("/employees")
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content(requestBody))
-//                .andExpect(status().isCreated())
-//                .andExpect(jsonPath("$.id").isNumber())
-//                .andExpect(jsonPath("$.name").value("John Smith"))
-//                .andExpect(jsonPath("$.age").value(28))
-//                .andExpect(jsonPath("$.gender").value("MALE"))
-//                .andExpect(jsonPath("$.salary").value(60000));
-//    }
+    @Test
+    void should_create_employee() throws Exception {
+        String requestBody = genEmployeeJsonString(null, "John Smith", 28, "MALE", 60000.0);
+
+        mockMvc.perform(post("/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.name").value("John Smith"))
+                .andExpect(jsonPath("$.age").value(28))
+                .andExpect(jsonPath("$.gender").value("MALE"))
+                .andExpect(jsonPath("$.salary").value(60000));
+    }
 
     @Test
     void should_return_200_with_empty_body_when_no_employee() throws Exception {
@@ -141,29 +140,22 @@ public class EmployeeControllerTest {
         mockMvc.perform(delete("/employees/" + 1))
                 .andExpect(status().isNoContent());
     }
-//
-//    @Test
-//    void should_status_200_when_update_employee() throws Exception {
-//        Employee expect = employeeController.createEmployee(johnSmith());
-//        String requestBody = """
-//                        {
-//                            "name": "John Smith",
-//                            "age": 29,
-//                            "gender": "MALE",
-//                            "salary": 65000.0
-//                        }
-//                """;
-//
-//        mockMvc.perform(put("/employees/" + expect.getId())
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content(requestBody)
-//                )
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$.id").value(expect.getId()))
-//                .andExpect(jsonPath("$.age").value(29))
-//                .andExpect(jsonPath("$.salary").value(65000.0));
-//    }
-//
+
+    @Test
+    void should_status_200_when_update_employee() throws Exception {
+        createJohnSmith();
+        String requestBody = genEmployeeJsonString(null, "John Smith", 29, "MALE", 65000.0);
+
+        mockMvc.perform(put("/employees/" + 1)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody)
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.age").value(29))
+                .andExpect(jsonPath("$.salary").value(65000.0));
+    }
+
     @Test
     void should_status_200_and_return_paged_employee_list() throws Exception {
         createJohnSmith();
