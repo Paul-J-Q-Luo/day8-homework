@@ -200,8 +200,21 @@ public class EmployeeControllerTest {
     }
 
     @Test
+    void should_return_403_when_update_employee_is_not_active() throws Exception {
+        createJohnSmith();
+        mockMvc.perform(delete("/employees/1"))
+                .andExpect(status().isNoContent());
+
+        String updateRequest = genEmployeeJsonString(null, "Lily", 30, "MALE", 70000.0);
+        mockMvc.perform(put("/employees/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateRequest))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void should_return_400_for_invalid_age() throws Exception {
-        String employee = genEmployeeJsonString(null, "Lily", 15, "MALE", 70000.0);
+        String employee = genEmployeeJsonString(null, "Lily", 10, "MALE", 70000.0);
 
         mockMvc.perform(post("/employees")
                         .contentType(MediaType.APPLICATION_JSON)

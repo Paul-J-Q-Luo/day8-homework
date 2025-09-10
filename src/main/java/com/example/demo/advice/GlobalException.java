@@ -1,5 +1,6 @@
 package com.example.demo.advice;
 
+    import com.example.demo.exception.InvalidActiveException;
     import com.example.demo.exception.InvalidAgeException;
     import org.springframework.http.HttpStatus;
     import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,6 +19,12 @@ package com.example.demo.advice;
         @ExceptionHandler(InvalidAgeException.class)
         @ResponseStatus(HttpStatus.BAD_REQUEST)
         public ResponseException handleInvalidAgeException(InvalidAgeException e) {
+            return new ResponseException(e.getMessage());
+        }
+
+        @ExceptionHandler(InvalidActiveException.class)
+        @ResponseStatus(HttpStatus.FORBIDDEN)
+        public ResponseException handleInvalidAgeException(InvalidActiveException e) {
             return new ResponseException(e.getMessage());
         }
     }
