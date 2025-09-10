@@ -115,6 +115,7 @@ class EmployeeServiceTest {
         when(employeeRepository.getEmployeeById(1)).thenReturn(mockEmployee);
 
         Employee result = employeeService.getEmployeeById(1);
+
         assertNotNull(result);
         assertEquals("Tom", result.getName());
         verify(employeeRepository).getEmployeeById(1);
@@ -127,5 +128,12 @@ class EmployeeServiceTest {
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> employeeService.getEmployeeById(1));
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Employee not found with id: 1", exception.getReason());
+    }
+
+    @Test
+    void should_throw_exception_when_create_employee_age_is_null() {
+        Employee employee = new Employee(null, "Tom", null, "MALE", 20000.0);
+
+        assertThrows(InvalidAgeException.class, () -> employeeService.createEmployee(employee));
     }
 }
