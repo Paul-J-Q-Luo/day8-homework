@@ -48,17 +48,19 @@ public class EmployeeService {
 
     public Employee updateEmployee(int id, Employee updatedEmployee) {
         Employee found = employeeRepository.getEmployeeById(id);
-        if (found == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
+        if (found == null || !found.isActive()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Employee not found or not active with id: " + id);
         }
         return employeeRepository.updateEmployee(found, updatedEmployee);
     }
 
     public void deleteEmployee(int id) {
         Employee employee = employeeRepository.getEmployeeById(id);
-        boolean deleted = employeeRepository.deleteEmployee(employee);
-        if (!deleted) {
+        if (employee == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
         }
+        employee.setActive(false);
+        employeeRepository.updateEmployee(employee, employee);
     }
 }

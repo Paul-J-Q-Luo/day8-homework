@@ -19,6 +19,15 @@ public class Employee {
         this.active = true;
     }
 
+    public Employee(Integer id, String name, Integer age, String gender, Double salary, boolean active) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+        this.gender = gender;
+        this.salary = salary;
+        this.active = active;
+    }
+
     public Integer getId() {
         return id;
     }
