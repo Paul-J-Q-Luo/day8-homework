@@ -78,6 +78,12 @@ public class EmployeeController {
         employees.remove(found);
     }
 
+    @DeleteMapping("/all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEmployee() {
+        employees.clear();
+    }
+
     public void empty() {
         employees.clear();
     }

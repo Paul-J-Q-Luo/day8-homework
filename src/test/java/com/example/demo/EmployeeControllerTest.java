@@ -31,6 +31,11 @@ public class EmployeeControllerTest {
         mockMvc.perform(post("/employees").contentType(MediaType.APPLICATION_JSON).content(jane));
     }
 
+    @BeforeEach
+    void setup() throws Exception {
+        mockMvc.perform(delete("/employees/all"));
+    }
+
     @Test
     void should_return_404_when_employee_not_found() throws Exception {
         mockMvc.perform(get("/employees/999")
@@ -49,19 +54,19 @@ public class EmployeeControllerTest {
                 .andExpect(jsonPath("$.length()").value(2));
     }
 
-//    @Test
-//    void should_return_employee_when_employee_found() throws Exception {
-//        createJohnSmith();
-//
-//        mockMvc.perform(get("/employees/1")
-//                        .contentType(MediaType.APPLICATION_JSON))
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$.id").value(expect.getId()))
-//                .andExpect(jsonPath("$.name").value(expect.getName()))
-//                .andExpect(jsonPath("$.age").value(expect.getAge()))
-//                .andExpect(jsonPath("$.gender").value(expect.getGender()))
-//                .andExpect(jsonPath("$.salary").value(expect.getSalary()));
-//    }
+    @Test
+    void should_return_employee_when_employee_found() throws Exception {
+        createJohnSmith();
+
+        mockMvc.perform(get("/employees/1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("John Smith"))
+                .andExpect(jsonPath("$.age").value(28))
+                .andExpect(jsonPath("$.gender").value("MALE"))
+                .andExpect(jsonPath("$.salary").value(60000.0));
+    }
 
 //    @Test
 //    void should_return_male_employee_when_employee_found() throws Exception {
