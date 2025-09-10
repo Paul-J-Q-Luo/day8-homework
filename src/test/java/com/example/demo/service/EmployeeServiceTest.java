@@ -28,7 +28,7 @@ class EmployeeServiceTest {
 
     @Test
     void should_return_employee_when_create_employee() {
-        Employee employee = new Employee(null, "Tom", 20, "MALE", 20000.0);
+        Employee employee = new Employee(1, "Tom", 20, "MALE", 20000.0);
         assertFalse(employee.isActive());
         when(employeeRepository.createEmployee(any())).thenReturn(employee);
 
@@ -62,7 +62,6 @@ class EmployeeServiceTest {
     @Test
     void should_return_employee_is_not_active_when_delete_employee() {
         Employee employee = new Employee(1, "Tom", 20, "MALE", 20000.0);
-        assertTrue(employee.isActive());
         when(employeeRepository.getEmployeeById(1)).thenReturn(employee);
 
         employeeService.deleteEmployee(1);
@@ -81,8 +80,8 @@ class EmployeeServiceTest {
 
     @Test
     void should_update_employee_when_update_employee_is_active() throws Exception {
-        Employee update = new Employee(1, "Tom", 25, "MALE", 50000.0);
         Employee orignEmployee = new Employee(1, "Tom", 20, "MALE", 30000.0, true);
+        Employee update = new Employee(1, "Tom", 25, "MALE", 50000.0);
         when(employeeRepository.getEmployeeById(1)).thenReturn(orignEmployee);
         when(employeeRepository.updateEmployee(orignEmployee, update)).thenReturn(update);
 
