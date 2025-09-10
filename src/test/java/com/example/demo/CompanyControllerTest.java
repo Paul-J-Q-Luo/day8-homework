@@ -145,4 +145,10 @@ public class CompanyControllerTest {
         mockMvc.perform(request)
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void should_status_404_when_delete_company_by_id_not_found() throws Exception {
+        mockMvc.perform(delete("/companies/999"))
+                .andExpect(status().isNotFound());
+    }
 }
