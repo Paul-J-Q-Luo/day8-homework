@@ -104,31 +104,36 @@ public class EmployeeControllerTest {
 //                .andExpect(jsonPath("$.gender").value("MALE"))
 //                .andExpect(jsonPath("$.salary").value(60000));
 //    }
-//
-//    @Test
-//    void should_return_200_with_empty_body_when_no_employee() throws Exception {
-//        mockMvc.perform(get("/employees")
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content("{}"))
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$").isEmpty());
-//    }
-//
-//    @Test
-//    void should_return_200_with_employee_list() throws Exception {
-//        Employee expect = employeeController.createEmployee(johnSmith());
-//
-//        mockMvc.perform(get("/employees")
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content("{}"))
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$.length()").value(expect.getId()))
-//                .andExpect(jsonPath("$[0].name").value(expect.getName()))
-//                .andExpect(jsonPath("$[0].age").value(expect.getAge()))
-//                .andExpect(jsonPath("$[0].gender").value(expect.getGender()))
-//                .andExpect(jsonPath("$[0].salary").value(expect.getSalary()));
-//    }
-//
+
+    @Test
+    void should_return_200_with_empty_body_when_no_employee() throws Exception {
+        mockMvc.perform(get("/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void should_return_200_with_employee_list() throws Exception {
+        createJohnSmith();
+        createJaneDoe();
+
+        mockMvc.perform(get("/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("John Smith"))
+                .andExpect(jsonPath("$[0].age").value(28))
+                .andExpect(jsonPath("$[0].gender").value("MALE"))
+                .andExpect(jsonPath("$[0].salary").value(60000.0))
+                .andExpect(jsonPath("$[1].name").value("Jane Doe"))
+                .andExpect(jsonPath("$[1].age").value(22))
+                .andExpect(jsonPath("$[1].gender").value("FEMALE"))
+                .andExpect(jsonPath("$[1].salary").value(60000.0));
+    }
+
     @Test
     void should_status_204_when_delete_employee() throws Exception {
         createJohnSmith();
