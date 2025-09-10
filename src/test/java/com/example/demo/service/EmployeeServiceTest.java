@@ -64,6 +64,23 @@ class EmployeeServiceTest {
     }
 
     @Test
+    void should_not_throw_exception_when_age_is_over_30_but_salary_is_greater_than_20000() {
+        Employee employee = new Employee(null, "Tom", 35, "MALE", 25000.0);
+
+        assertDoesNotThrow(() -> employeeService.createEmployee(employee));
+        verify(employeeRepository).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    void should_not_throw_exception_when_age_is_30_or_less_and_salary_is_less_than_20000() {
+        Employee employee = new Employee(null, "Tom", 25, "MALE", 15000.0);
+
+        assertDoesNotThrow(() -> employeeService.createEmployee(employee));
+        verify(employeeRepository).createEmployee(any(Employee.class));
+    }
+
+
+    @Test
     void should_return_employee_is_not_active_when_delete_employee() {
         Employee employee = new Employee(1, "Tom", 20, "MALE", 20000.0);
         when(employeeRepository.getEmployeeById(1)).thenReturn(employee);
