@@ -209,7 +209,7 @@ public class EmployeeControllerTest {
         mockMvc.perform(put("/employees/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateRequest))
-                .andExpect(status().isForbidden())
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Employee is not active with id: 1"));
     }
 

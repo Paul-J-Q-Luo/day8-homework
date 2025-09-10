@@ -23,7 +23,7 @@ package com.example.demo.advice;
         }
 
         @ExceptionHandler(InvalidActiveException.class)
-        @ResponseStatus(HttpStatus.FORBIDDEN)
+        @ResponseStatus(HttpStatus.BAD_REQUEST)
         public ResponseException handleInvalidAgeException(InvalidActiveException e) {
             return new ResponseException(e.getMessage());
         }
