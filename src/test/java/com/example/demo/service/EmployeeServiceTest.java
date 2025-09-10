@@ -146,4 +146,13 @@ class EmployeeServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Employee not found with id: 1", exception.getReason());
     }
+
+    @Test
+    void should_throw_exception_when_delete_employee_not_found() {
+        when(employeeRepository.getEmployeeById(1)).thenReturn(null);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> employeeService.deleteEmployee(1));
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Employee not found with id: 1", exception.getReason());
+    }
 }
