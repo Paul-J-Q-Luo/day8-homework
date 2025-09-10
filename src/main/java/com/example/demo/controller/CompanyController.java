@@ -1,6 +1,8 @@
 package com.example.demo.controller;
 
 import com.example.demo.entity.Company;
+import com.example.demo.repository.CompanyRepository;
+import com.example.demo.service.EmployeeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,8 +15,14 @@ import java.util.List;
 public class CompanyController {
     private final List<Company> companies = new ArrayList<>();
 
+    private final CompanyRepository companyRepository;
+
     public void empty() {
         companies.clear();
+    }
+
+    public CompanyController(CompanyRepository companyRepository) {
+        this.companyRepository = companyRepository;
     }
 
     @GetMapping
