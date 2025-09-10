@@ -2,6 +2,7 @@ package com.example.demo;
 
 import com.example.demo.controller.CompanyController;
 import com.example.demo.entity.Company;
+import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +25,17 @@ public class CompanyControllerTest {
     @Autowired
     private CompanyController companyController;
 
+    private final Gson gson = new Gson();
+
     @BeforeEach
     void cleanCompanies() throws Exception {
         mockMvc.perform(delete("/companies/all"));
+    }
+
+    private String createCompanyJson(String name) {
+        Company company = new Company();
+        company.setName(name);
+        return gson.toJson(company);
     }
 
     @Test
@@ -150,5 +159,20 @@ public class CompanyControllerTest {
     void should_status_404_when_delete_company_by_id_not_found() throws Exception {
         mockMvc.perform(delete("/companies/999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void should_create_and_get_company() throws Exception {
+        String requestBody = createCompanyJson("TechCorp");
+
+        mockMvc.perform(post("/companies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("TechCorp"));
+
+        mockMvc.perform(get("/companies/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("TechCorp"));
     }
 }
