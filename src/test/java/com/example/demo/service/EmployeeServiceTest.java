@@ -28,6 +28,7 @@ class EmployeeServiceTest {
         Employee result = employeeService.createEmployee(employee);
 
         assertEquals(employee, result);
+        assertTrue(employee.isActive());
     }
 
     @Test
