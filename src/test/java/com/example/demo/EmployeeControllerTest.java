@@ -198,4 +198,24 @@ public class EmployeeControllerTest {
                 .andExpect(jsonPath("$.gender").value("MALE"))
                 .andExpect(jsonPath("$.salary").value(70000));
     }
+
+    @Test
+    void should_return_400_for_invalid_age() throws Exception {
+        String employee = genEmployeeJsonString(null, "Lily", 15, "MALE", 70000.0);
+
+        mockMvc.perform(post("/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employee))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void should_return_400_for_age_salary_mismatch() throws Exception {
+        String employee = genEmployeeJsonString(null, "Tom", 35, "MALE", 15000.0);
+
+        mockMvc.perform(post("/employees")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(employee))
+                .andExpect(status().isBadRequest());
+    }
 }
