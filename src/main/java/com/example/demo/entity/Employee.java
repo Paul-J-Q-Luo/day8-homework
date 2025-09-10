@@ -16,7 +16,6 @@ public class Employee {
         this.age = age;
         this.gender = gender;
         this.salary = salary;
-        this.active = true;
     }
 
     public Employee(Integer id, String name, Integer age, String gender, Double salary, boolean active) {

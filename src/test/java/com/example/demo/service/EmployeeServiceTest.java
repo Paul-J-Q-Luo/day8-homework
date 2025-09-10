@@ -29,12 +29,13 @@ class EmployeeServiceTest {
     @Test
     void should_return_employee_when_create_employee() {
         Employee employee = new Employee(null, "Tom", 20, "MALE", 20000.0);
+        assertFalse(employee.isActive());
         when(employeeRepository.createEmployee(any())).thenReturn(employee);
 
         Employee result = employeeService.createEmployee(employee);
 
         assertEquals(employee, result);
-        assertTrue(employee.isActive());
+        verify(employeeRepository).createEmployee(argThat(Employee::isActive));
     }
 
     @Test
@@ -61,7 +62,6 @@ class EmployeeServiceTest {
     @Test
     void should_return_employee_is_not_active_when_delete_employee() {
         Employee employee = new Employee(1, "Tom", 20, "MALE", 20000.0);
-        Employee delete = new Employee(1, "Tom", 20, "MALE", 20000.0, false);
         assertTrue(employee.isActive());
         when(employeeRepository.getEmployeeById(1)).thenReturn(employee);
 
