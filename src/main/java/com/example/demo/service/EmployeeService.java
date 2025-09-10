@@ -1,13 +1,13 @@
 package com.example.demo.service;
 
 import com.example.demo.entity.Employee;
+import com.example.demo.exception.InvalidAgeException;
 import com.example.demo.repository.EmployeeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class EmployeeService {
@@ -30,6 +30,15 @@ public class EmployeeService {
     }
 
     public Employee createEmployee(Employee employee) {
+        if (employee.getAge() == null) {
+            throw new InvalidAgeException("Employee age could not be null");
+        }
+        if (employee.getAge() < 18 || employee.getAge() > 65) {
+            throw new InvalidAgeException("Employee age must be between 18 and 65");
+        }
+        if (employee.getAge() > 30 && employee.getSalary() < 20000) {
+            throw new InvalidAgeException("Employees over 30 years of age (inclusive) with a salary below20000 cannot be created.");
+        }
         return employeeRepository.createEmployee(employee);
     }
 
