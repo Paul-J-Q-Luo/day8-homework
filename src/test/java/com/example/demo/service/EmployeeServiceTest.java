@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
 import java.util.List;
@@ -116,5 +118,14 @@ class EmployeeServiceTest {
         assertNotNull(result);
         assertEquals("Tom", result.getName());
         verify(employeeRepository).getEmployeeById(1);
+    }
+
+    @Test
+    void should_throw_exception_when_get_employee_by_id_not_found() {
+        when(employeeRepository.getEmployeeById(1)).thenReturn(null);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> employeeService.getEmployeeById(1));
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals("Employee not found with id: 1", exception.getReason());
     }
 }
