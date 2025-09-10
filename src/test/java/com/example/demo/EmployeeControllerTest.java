@@ -33,8 +33,7 @@ public class EmployeeControllerTest {
     private String genEmployeeJsonString(Integer id, String name, int age, String gender, double salary) {
         Gson gson = new Gson();
         Employee employee = new Employee(id, name, age, gender, salary);
-        String john = gson.toJson(employee);
-        return john;
+        return gson.toJson(employee);
     }
 
     @BeforeEach
