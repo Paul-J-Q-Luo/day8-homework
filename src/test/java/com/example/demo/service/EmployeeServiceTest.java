@@ -106,4 +106,15 @@ class EmployeeServiceTest {
         assertEquals("Alice", result.get(0).getName());
         verify(employeeRepository).getEmployees("FEMALE", 0, 10);
     }
+
+    @Test
+    void should_return_employee_when_get_employee_by_id_successfully() {
+        Employee mockEmployee = new Employee(1, "Tom", 20, "MALE", 20000.0, true);
+        when(employeeRepository.getEmployeeById(1)).thenReturn(mockEmployee);
+
+        Employee result = employeeService.getEmployeeById(1);
+        assertNotNull(result);
+        assertEquals("Tom", result.getName());
+        verify(employeeRepository).getEmployeeById(1);
+    }
 }
