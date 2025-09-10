@@ -164,7 +164,6 @@ public class CompanyControllerTest {
     @Test
     void should_create_and_get_company() throws Exception {
         String requestBody = createCompanyJson("TechCorp");
-
         mockMvc.perform(post("/companies")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
@@ -174,5 +173,18 @@ public class CompanyControllerTest {
         mockMvc.perform(get("/companies/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("TechCorp"));
+    }
+
+    @Test
+    void should_delete_company_and_verify_not_found() throws Exception {
+        String requestBody = createCompanyJson("DeleteMe");
+        mockMvc.perform(post("/companies")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
+        mockMvc.perform(delete("/companies/1"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/companies/1"))
+                .andExpect(status().isNotFound());
     }
 }

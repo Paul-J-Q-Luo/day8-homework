@@ -25,13 +25,14 @@ public class CompanyService {
 
     public Company getCompanyById(int id) {
         Company company = companyRepository.getCompanyById(id);
-        if (company == null) {
+        if (company == null || !company.isActive()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Company not found with id: " + id);
         }
         return company;
     }
 
     public Company createCompany(Company company) {
+        company.setActive(true);
         return companyRepository.createCompany(company);
     }
 
@@ -52,6 +53,7 @@ public class CompanyService {
         if (company == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Company not found with id: " + id);
         }
+        company.setActive(false);
         companyRepository.updateCompany(company, company);
     }
 }
