@@ -18,8 +18,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(SpringExtension.class)
 class EmployeeServiceTest {
@@ -79,6 +78,12 @@ class EmployeeServiceTest {
         verify(employeeRepository).createEmployee(any(Employee.class));
     }
 
+    @Test
+    void should_call_repository_empty_when_empty_method_is_called() {
+        employeeService.empty();
+
+        verify(employeeRepository, times(1)).empty();
+    }
 
     @Test
     void should_return_employee_is_not_active_when_delete_employee() {
