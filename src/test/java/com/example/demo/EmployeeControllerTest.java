@@ -235,6 +235,6 @@ public class EmployeeControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(employee))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Employees over 30 years of age (inclusive) with a salary below20000 cannot be created."));
+                .andExpect(jsonPath("$.message").value("Employees over 30 years of age (inclusive) with a salary below 20000 cannot be created."));
     }
 }

@@ -56,7 +56,7 @@ public class EmployeeService {
             throw new InvalidAgeException("Employee age must be between 18 and 65");
         }
         if (employee.getAge() > 30 && employee.getSalary() < 20000) {
-            throw new InvalidAgeException("Employees over 30 years of age (inclusive) with a salary below20000 cannot be created.");
+            throw new InvalidAgeException("Employees over 30 years of age (inclusive) with a salary below 20000 cannot be created.");
         }
         employee.setActive(true);
         return employeeRepository.save(employee);

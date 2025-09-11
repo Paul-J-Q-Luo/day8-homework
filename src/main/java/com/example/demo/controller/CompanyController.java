@@ -48,10 +48,4 @@ public class CompanyController {
     public void deleteCompany(@PathVariable int id) {
         companyService.deleteCompany(id);
     }
-
-    @DeleteMapping("/all")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void empty() {
-        companyService.empty();
-    }
 }
