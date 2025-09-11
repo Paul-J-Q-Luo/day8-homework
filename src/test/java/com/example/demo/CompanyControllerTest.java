@@ -28,7 +28,10 @@ public class CompanyControllerTest {
 
     @BeforeEach
     void cleanCompanies() throws Exception {
-        jdbcTemplate.execute("truncate table company;");
+        jdbcTemplate.execute("DELETE FROM employee");
+        jdbcTemplate.execute("DELETE FROM company");
+        jdbcTemplate.execute("ALTER TABLE company AUTO_INCREMENT = 1");
+        jdbcTemplate.execute("ALTER TABLE employee AUTO_INCREMENT = 1");
     }
 
     private String createCompanyJson(String name) {

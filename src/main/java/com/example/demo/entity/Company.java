@@ -2,6 +2,8 @@ package com.example.demo.entity;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table
 public class Company {
@@ -10,6 +12,9 @@ public class Company {
     private Integer id;
     private String name;
     private boolean active;
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "company_id")
+    private List<Employee> employees;
 
     public Integer getId() {
         return id;
@@ -33,5 +38,13 @@ public class Company {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public List<Employee> getEmployees() {
+        return employees;
+    }
+
+    public void setEmployees(List<Employee> employees) {
+        this.employees = employees;
     }
 }
