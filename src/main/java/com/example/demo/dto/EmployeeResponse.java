@@ -1,7 +1,5 @@
 package com.example.demo.dto;
 
-import jakarta.validation.constraints.Min;
-
 public class EmployeeResponse {
     private Integer id;
     private String name;

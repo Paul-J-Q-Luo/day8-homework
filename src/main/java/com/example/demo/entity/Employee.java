@@ -1,8 +1,6 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table
@@ -18,7 +16,8 @@ public class Employee {
     @Column(name = "company_id")
     private Integer companyId;
 
-    public Employee() {}
+    public Employee() {
+    }
 
     public Employee(Integer id, String name, Integer age, String gender, Double salary) {
         this.id = id;

@@ -1,6 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.CompanyRequest;
 import com.example.demo.entity.Company;
+import com.example.demo.mapper.CompanyMapper;
 import com.example.demo.repository.CompanyRepository;
 import com.example.demo.service.CompanyService;
 import com.example.demo.service.EmployeeService;
@@ -27,13 +29,15 @@ public class CompanyController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Company createCompany(@RequestBody Company company) {
+    public Company createCompany(@RequestBody CompanyRequest companyRequest) {
+        Company company = CompanyMapper.toEntity(companyRequest);
         return companyService.createCompany(company);
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public Company updateCompany(@PathVariable int id, @RequestBody Company updatedCompany) {
+    public Company updateCompany(@PathVariable int id, @RequestBody CompanyRequest companyRequest) {
+        Company updatedCompany = CompanyMapper.toEntity(companyRequest);
         return companyService.updateCompany(id, updatedCompany);
     }
 
