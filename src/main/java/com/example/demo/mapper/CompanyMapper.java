@@ -1,6 +1,7 @@
 package com.example.demo.mapper;
 
 import com.example.demo.dto.CompanyRequest;
+import com.example.demo.dto.CompanyResponse;
 import com.example.demo.dto.EmployeeRequest;
 import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.entity.Company;
@@ -12,14 +13,22 @@ import java.util.List;
 
 @Component
 public class CompanyMapper {
-    public static EmployeeResponse toResponse(Employee employee) {
-        EmployeeResponse employeeResponse = new EmployeeResponse();
-        BeanUtils.copyProperties(employee, employeeResponse);
-        return employeeResponse;
+    public static CompanyResponse toResponse(Company company) {
+        CompanyResponse companyResponse = new CompanyResponse();
+        BeanUtils.copyProperties(company, companyResponse);
+
+        if (company.getEmployees() != null) {
+            List<EmployeeResponse> employeeResponses = company.getEmployees().stream()
+                    .map(EmployeeMapper::toResponse)
+                    .toList();
+            companyResponse.setEmployeeResponses(employeeResponses);
+        }
+
+        return companyResponse;
     }
 
-    public static List<EmployeeResponse> toResponse(List<Employee> employees) {
-        return employees.stream().map(CompanyMapper::toResponse).toList();
+    public static List<CompanyResponse> toResponse(List<Company> companies) {
+        return companies.stream().map(CompanyMapper::toResponse).toList();
     }
 
     public static Company toEntity(CompanyRequest companyRequest) {
