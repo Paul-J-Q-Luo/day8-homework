@@ -1,8 +1,11 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.EmployeeRequest;
+import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.entity.Employee;
 import com.example.demo.exception.InvalidActiveException;
 import com.example.demo.exception.InvalidAgeException;
+import com.example.demo.mapper.EmployeeMapper;
 import com.example.demo.repository.IEmployeeRepository;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.PageRequest;
@@ -17,38 +20,41 @@ import java.util.Optional;
 @Service
 public class EmployeeService {
     private final IEmployeeRepository employeeRepository;
+//    private final EmployeeMapper employeeMapper;
 
-    public EmployeeService(IEmployeeRepository employeeRepository) {
+    public EmployeeService(IEmployeeRepository employeeRepository, EmployeeMapper employeeMapper) {
         this.employeeRepository = employeeRepository;
+//        this.employeeMapper = employeeMapper;
     }
 
-    public List<Employee> getEmployees(String gender, Integer page, Integer size) {
+    public List<EmployeeResponse> getEmployees(String gender, Integer page, Integer size) {
         if(gender == null) {
             if(page == null || size == null) {
-                return employeeRepository.findAll();
+                return EmployeeMapper.toResponse(employeeRepository.findAll());
             } else {
                 Pageable pageable = PageRequest.of(page - 1, size);
-                return employeeRepository.findAll(pageable).toList();
+                return EmployeeMapper.toResponse(employeeRepository.findAll(pageable).toList());
             }
         } else {
             if(page == null || size == null) {
-                return employeeRepository.findEmployeesByGender(gender);
+                return EmployeeMapper.toResponse(employeeRepository.findEmployeesByGender(gender));
             } else {
                 Pageable pageable = PageRequest.of(page - 1, size);
-                return employeeRepository.findEmployeesByGender(gender, pageable);
+                return EmployeeMapper.toResponse(employeeRepository.findEmployeesByGender(gender, pageable));
             }
         }
     }
 
-    public Employee getEmployeeById(int id) {
+    public EmployeeResponse getEmployeeById(int id) {
         Optional<Employee> employee = employeeRepository.findById(id);
         if (employee.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
         }
-        return employee.orElse(null);
+        return EmployeeMapper.toResponse(employee.get());
     }
 
-    public Employee createEmployee(Employee employee) {
+    public EmployeeResponse createEmployee(EmployeeRequest employeeDto) {
+        Employee employee = EmployeeMapper.toEntity(employeeDto);
         if (employee.getAge() == null) {
             throw new InvalidAgeException("Employee age could not be null");
         }
@@ -59,10 +65,11 @@ public class EmployeeService {
             throw new InvalidAgeException("Employees over 30 years of age (inclusive) with a salary below 20000 cannot be created.");
         }
         employee.setActive(true);
-        return employeeRepository.save(employee);
+        return EmployeeMapper.toResponse(employeeRepository.save(employee));
     }
 
-    public Employee updateEmployee(int id, Employee updatedEmployee) {
+    public EmployeeResponse updateEmployee(int id, EmployeeRequest updatedEmployeeDto) {
+        Employee updatedEmployee = EmployeeMapper.toEntity(updatedEmployeeDto);
         Optional<Employee> found = employeeRepository.findById(id);
         if (found.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
@@ -72,7 +79,7 @@ public class EmployeeService {
         }
         updatedEmployee.setId(id);
         updatedEmployee.setActive(true);
-        return employeeRepository.save(updatedEmployee);
+        return EmployeeMapper.toResponse(employeeRepository.save(updatedEmployee));
     }
 
     public void deleteEmployee(int id) {

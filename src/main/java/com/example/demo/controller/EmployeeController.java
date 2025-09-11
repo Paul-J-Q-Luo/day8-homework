@@ -1,10 +1,12 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.EmployeeRequest;
 import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.entity.Employee;
 import com.example.demo.mapper.EmployeeMapper;
 import com.example.demo.service.EmployeeService;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -23,24 +25,24 @@ public class EmployeeController {
 
     @GetMapping
     public List<EmployeeResponse> getEmployees(@RequestParam(required = false) String gender, @RequestParam(required = false) Integer page, @RequestParam(required = false) Integer size) {
-        return employeeMapper.toResponse(employeeService.getEmployees(gender, page, size));
+        return employeeService.getEmployees(gender, page, size);
     }
 
     @GetMapping("/{id}")
     public EmployeeResponse getEmployeeById(@PathVariable int id) {
-        return employeeMapper.toResponse(employeeService.getEmployeeById(id));
+        return employeeService.getEmployeeById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EmployeeResponse createEmployee(@RequestBody Employee employee) {
-        return employeeMapper.toResponse(employeeService.createEmployee(employee));
+    public EmployeeResponse createEmployee(@RequestBody @Validated EmployeeRequest employee) {
+        return employeeService.createEmployee(employee);
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public EmployeeResponse updateEmployee(@PathVariable int id, @RequestBody Employee updatedEmployee) {
-        return employeeMapper.toResponse(employeeService.updateEmployee(id, updatedEmployee));
+    public EmployeeResponse updateEmployee(@PathVariable int id, @RequestBody @Validated EmployeeRequest updatedEmployee) {
+        return employeeService.updateEmployee(id, updatedEmployee);
     }
 
     @DeleteMapping("/{id}")

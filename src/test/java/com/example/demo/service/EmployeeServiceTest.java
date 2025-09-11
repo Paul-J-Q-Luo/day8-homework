@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.EmployeeRequest;
+import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.entity.Employee;
 import com.example.demo.exception.InvalidActiveException;
 import com.example.demo.exception.InvalidAgeException;
@@ -32,11 +34,14 @@ class EmployeeServiceTest {
 
     @Test
     void should_return_employee_when_create_employee() {
-        Employee employee = new Employee(1, "Tom", 20, "MALE", 20000.0);
-        assertFalse(employee.isActive());
+        EmployeeRequest employee = new EmployeeRequest("Tom", 20, "MALE", 20000.0);
+        Employee savedEmployee = new Employee(1, "Tom", 20, "MALE", 20000.0, true);
 
-        employeeService.createEmployee(employee);
+        when(employeeRepository.save(any(Employee.class))).thenReturn(savedEmployee);
 
+        EmployeeResponse result = employeeService.createEmployee(employee);
+
+        assertNotNull(result);
         verify(employeeRepository).save(argThat(e -> e.getName().equals(employee.getName())
                 && e.getAge().equals(employee.getAge())
                 && e.getGender().equals(employee.getGender())
@@ -46,28 +51,31 @@ class EmployeeServiceTest {
 
     @Test
     void should_throw_exception_when_create_employee_age_less_than_18() {
-        Employee employee = new Employee(null, "Tom", 15, "MALE", 20000.0);
+        EmployeeRequest employee = new EmployeeRequest("Tom", 15, "MALE", 20000.0);
 
         assertThrows(InvalidAgeException.class, () -> employeeService.createEmployee(employee));
     }
 
     @Test
     void should_throw_exception_when_create_employee_age_greater_than_65() {
-        Employee employee = new Employee(null, "Tom", 75, "MALE", 20000.0);
+        EmployeeRequest employee = new EmployeeRequest("Tom", 75, "MALE", 20000.0);
 
         assertThrows(InvalidAgeException.class, () -> employeeService.createEmployee(employee));
     }
 
     @Test
     void should_throw_exception_when_create_employee_age_over_30_years_and_salary_less_than_20000() {
-        Employee employee = new Employee(null, "Tom", 35, "MALE", 15000.0);
+        EmployeeRequest employee = new EmployeeRequest("Tom", 35, "MALE", 15000.0);
 
         assertThrows(InvalidAgeException.class, () -> employeeService.createEmployee(employee));
     }
 
     @Test
     void should_not_throw_exception_when_age_is_over_30_but_salary_is_greater_than_20000() {
-        Employee employee = new Employee(null, "Tom", 35, "MALE", 25000.0);
+        EmployeeRequest employee = new EmployeeRequest("Tom", 35, "MALE", 25000.0);
+        Employee savedEmployee = new Employee(1, "Tom", 35, "MALE", 25000.0, true);
+
+        when(employeeRepository.save(any(Employee.class))).thenReturn(savedEmployee);
 
         assertDoesNotThrow(() -> employeeService.createEmployee(employee));
         verify(employeeRepository).save(any(Employee.class));
@@ -75,7 +83,8 @@ class EmployeeServiceTest {
 
     @Test
     void should_not_throw_exception_when_age_is_30_or_less_and_salary_is_less_than_20000() {
-        Employee employee = new Employee(null, "Tom", 25, "MALE", 15000.0);
+        EmployeeRequest employee = new EmployeeRequest("Tom", 25, "MALE", 15000.0);
+        when(employeeRepository.save(any(Employee.class))).thenReturn(new Employee());
 
         assertDoesNotThrow(() -> employeeService.createEmployee(employee));
         verify(employeeRepository).save(any(Employee.class));
@@ -93,7 +102,7 @@ class EmployeeServiceTest {
 
     @Test
     void should_throw_exception_when_update_employee_is_not_active() throws Exception {
-        Employee update = new Employee(1, "Tom", 25, "MALE", 50000.0);
+        EmployeeRequest update = new EmployeeRequest("Tom", 25, "MALE", 50000.0);
         Employee orignEmployee = new Employee(1, "Tom", 20, "MALE", 30000.0, false);
         when(employeeRepository.findById(1)).thenReturn(Optional.of(orignEmployee));
 
@@ -102,12 +111,16 @@ class EmployeeServiceTest {
 
     @Test
     void should_update_employee_when_update_employee_is_active() throws Exception {
-        Employee orignEmployee = new Employee(1, "Tom", 20, "MALE", 30000.0, true);
-        Employee update = new Employee(1, "Tom", 25, "MALE", 50000.0, true);
-        when(employeeRepository.findById(1)).thenReturn(Optional.of(orignEmployee));
+        Employee originalEmployee = new Employee(1, "Tom", 20, "MALE", 30000.0, true);
+        EmployeeRequest update = new EmployeeRequest("Tom", 25, "MALE", 50000.0, true);
+        Employee updatedEmployee = new Employee(1, "Tom", 25, "MALE", 50000.0, true);
 
-        employeeService.updateEmployee(1, update);
+        when(employeeRepository.findById(1)).thenReturn(Optional.of(originalEmployee));
+        when(employeeRepository.save(any(Employee.class))).thenReturn(updatedEmployee);
 
+        EmployeeResponse result = employeeService.updateEmployee(1, update);
+
+        assertNotNull(result);
         verify(employeeRepository).save(argThat(e -> e.getName().equals(update.getName())
                 && e.getAge().equals(update.getAge())
                 && e.getGender().equals(update.getGender())
@@ -120,7 +133,7 @@ class EmployeeServiceTest {
         List<Employee> mockEmployees = Collections.singletonList(new Employee(1, "Alice", 25, "FEMALE", 30000.0));
         when(employeeRepository.findEmployeesByGender("FEMALE", PageRequest.of(0, 10))).thenReturn(mockEmployees);
 
-        List<Employee> result = employeeService.getEmployees("FEMALE", 1, 10);
+        List<EmployeeResponse> result = employeeService.getEmployees("FEMALE", 1, 10);
 
         assertEquals(1, result.size());
         assertEquals("Alice", result.get(0).getName());
@@ -132,7 +145,7 @@ class EmployeeServiceTest {
         Employee mockEmployee = new Employee(1, "Tom", 20, "MALE", 20000.0, true);
         when(employeeRepository.findById(1)).thenReturn(Optional.of(mockEmployee));
 
-        Employee result = employeeService.getEmployeeById(1);
+        EmployeeResponse result = employeeService.getEmployeeById(1);
 
         assertNotNull(result);
         assertEquals("Tom", result.getName());
@@ -150,14 +163,14 @@ class EmployeeServiceTest {
 
     @Test
     void should_throw_exception_when_create_employee_age_is_null() {
-        Employee employee = new Employee(null, "Tom", null, "MALE", 20000.0);
+        EmployeeRequest employee = new EmployeeRequest("Tom", null, "MALE", 20000.0);
 
         assertThrows(InvalidAgeException.class, () -> employeeService.createEmployee(employee));
     }
 
     @Test
     void should_throw_exception_when_update_employee_not_found() {
-        Employee update = new Employee(1, "Tom", 25, "MALE", 50000.0);
+        EmployeeRequest update = new EmployeeRequest("Tom", 25, "MALE", 50000.0);
         when(employeeRepository.findById(1)).thenReturn(Optional.empty());
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> employeeService.updateEmployee(1, update));

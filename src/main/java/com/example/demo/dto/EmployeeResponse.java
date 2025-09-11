@@ -1,22 +1,22 @@
 package com.example.demo.dto;
 
+import jakarta.validation.constraints.Min;
+
 public class EmployeeResponse {
     private Integer id;
     private String name;
     private Integer age;
     private String gender;
-    private Double salary;
     private boolean active;
 
     public EmployeeResponse() {
     }
 
-    public EmployeeResponse(Integer id, String name, Integer age, String gender, Double salary, boolean active) {
+    public EmployeeResponse(Integer id, String name, Integer age, String gender, boolean active) {
         this.id = id;
         this.name = name;
         this.age = age;
         this.gender = gender;
-        this.salary = salary;
         this.active = active;
     }
 
@@ -50,14 +50,6 @@ public class EmployeeResponse {
 
     public void setGender(String gender) {
         this.gender = gender;
-    }
-
-    public Double getSalary() {
-        return salary;
-    }
-
-    public void setSalary(Double salary) {
-        this.salary = salary;
     }
 
     public boolean isActive() {
