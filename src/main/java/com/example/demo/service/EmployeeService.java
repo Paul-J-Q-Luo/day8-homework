@@ -3,31 +3,49 @@ package com.example.demo.service;
 import com.example.demo.entity.Employee;
 import com.example.demo.exception.InvalidActiveException;
 import com.example.demo.exception.InvalidAgeException;
-import com.example.demo.repository.EmployeeRepository;
+import com.example.demo.repository.IEmployeeRepository;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EmployeeService {
-    private final EmployeeRepository employeeRepository;
+    private final IEmployeeRepository employeeRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public EmployeeService(IEmployeeRepository employeeRepository) {
         this.employeeRepository = employeeRepository;
     }
 
     public List<Employee> getEmployees(String gender, Integer page, Integer size) {
-        return employeeRepository.getEmployees(gender, page, size);
+        if(gender == null) {
+            if(page == null || size == null) {
+                return employeeRepository.findAll();
+            } else {
+                Pageable pageable = PageRequest.of(page - 1, size);
+                return employeeRepository.findAll(pageable).toList();
+            }
+        } else {
+            if(page == null || size == null) {
+                return employeeRepository.findEmployeesByGender(gender);
+            } else {
+                Pageable pageable = PageRequest.of(page - 1, size);
+                return employeeRepository.findEmployeesByGender(gender, pageable);
+            }
+        }
     }
 
     public Employee getEmployeeById(int id) {
-        Employee employee = employeeRepository.getEmployeeById(id);
-        if (employee == null) {
+        Optional<Employee> employee = employeeRepository.findById(id);
+        if (employee.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
         }
-        return employee;
+        return employee.orElse(null);
     }
 
     public Employee createEmployee(Employee employee) {
@@ -41,30 +59,28 @@ public class EmployeeService {
             throw new InvalidAgeException("Employees over 30 years of age (inclusive) with a salary below20000 cannot be created.");
         }
         employee.setActive(true);
-        return employeeRepository.createEmployee(employee);
-    }
-
-    public void empty() {
-        employeeRepository.empty();
+        return employeeRepository.save(employee);
     }
 
     public Employee updateEmployee(int id, Employee updatedEmployee) {
-        Employee found = employeeRepository.getEmployeeById(id);
-        if (found == null) {
+        Optional<Employee> found = employeeRepository.findById(id);
+        if (found.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
         }
-        if (!found.isActive()) {
+        if (!found.get().isActive()) {
             throw new InvalidActiveException("Employee is not active with id: " + id);
         }
-        return employeeRepository.updateEmployee(found, updatedEmployee);
+        updatedEmployee.setId(id);
+        updatedEmployee.setActive(true);
+        return employeeRepository.save(updatedEmployee);
     }
 
     public void deleteEmployee(int id) {
-        Employee employee = employeeRepository.getEmployeeById(id);
-        if (employee == null) {
+        Optional<Employee> employee = employeeRepository.findById(id);
+        if (employee.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found with id: " + id);
         }
-        employee.setActive(false);
-        employeeRepository.updateEmployee(employee, employee);
+        employee.get().setActive(false);
+        employeeRepository.save(employee.get());
     }
 }
